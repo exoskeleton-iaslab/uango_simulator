@@ -13,7 +13,7 @@ from scripts.balance.kinematics import Kinematics
 class Controller:
     def __init__(self, kinematics: Kinematics):
         self.kinematics = kinematics
-        self.alpha = 0.8
+        self.alpha = 0.5
         self.filtered_vel = np.zeros(3)
 
         self.kp_pos = np.array([360, 360, 330])

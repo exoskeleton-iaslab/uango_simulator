@@ -4,8 +4,8 @@
   <!--waist property-->
   <xacro:property name="waist_mass" value="10" /> 
   <xacro:property name="waist_length" value="0.45" /> 
-  <xacro:property name="waist_width" value="0.15" /> 
-  <xacro:property name="waist_height" value="0.05" /> 
+  <xacro:property name="waist_width" value="0.15" />
+  <xacro:property name="waist_height" value="0.1" />
   <!--up property-->
   <xacro:property name="up_mass" value="8" /> 
   <xacro:property name="up_length" value="0.5" /> 
@@ -55,13 +55,13 @@
 
   <link name="waist_link">
     <collision>
-      <origin xyz="${-waist_height/2-up_width/2} 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
 	    <box size="${waist_height} ${waist_length} ${waist_width}"/>
       </geometry>
     </collision>
     <visual>
-      <origin xyz="${-waist_height/2-up_width/2} 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
 	    <box size="${waist_height} ${waist_length} ${waist_width}"/>
       </geometry>
@@ -71,7 +71,7 @@
 
     </visual>
     <inertial>
-      <origin xyz="${-waist_height/2-up_width/2} 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <mass value="${waist_mass}"/>
       <inertia
 	  ixx="${waist_mass / 12.0 * (waist_length*waist_length + waist_width*waist_width)}" ixy="0.0" ixz="0.0"
@@ -80,11 +80,11 @@
     </inertial>
   </link>
 
-    <joint name="camera_joint" type="fixed">
+  <joint name="camera_joint" type="fixed">
       <parent link="waist_link"/>
       <child link="camera_link"/>
-      <origin xyz="${-up_width/2} 0 0" rpy="0 ${camera_inclination} 0"/>
-    </joint>
+      <origin xyz="${up_width/2} 0 0" rpy="0 ${camera_inclination} 0"/>
+  </joint>
 
   <link name="camera_link">
     <visual>

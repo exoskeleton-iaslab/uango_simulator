@@ -20,8 +20,8 @@ class WrenchPublisher:
         try:
             self.wrench_service(
                 body_name=self.waist_link,
-                reference_frame="world",
-                reference_point=Point(0, 0, 0),
+                reference_frame=self.waist_link,
+                reference_point=Point(0, 0, 1.0),
                 wrench=wrench,
                 start_time=rospy.Time.now(),
                 duration=rospy.Duration.from_sec(0.05)
