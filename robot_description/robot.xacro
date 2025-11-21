@@ -34,6 +34,7 @@
   <xacro:property name="foot_front_upper" value="0" /> 
   <xacro:property name="foot_back_lower" value="${-PI/18}" /> 
   <xacro:property name="foot_back_upper" value="${PI/6}" /> 
+  <xacro:property name="foot_back_upper" value="${PI/6}" />
   <xacro:property name="foot_maxvel" value="${PI}" />
 
   <!--cam property-->
@@ -46,7 +47,7 @@
   <xacro:property name="camera_roll"  value="${PI/2}"/>  <!-- 90° -->
   <xacro:property name="camera_pitch" value="0.0"/>
   <xacro:property name="camera_yaw"   value="${PI/2}"/>  <!-- 90° -->
-  <xacro:property name="camera_inclination" value="${PI/4}"/> <!-- 45° -->
+  <xacro:property name="camera_inclination" value="${50*PI/180}"/> <!-- 50° -->
 
   <!-- Import all Gazebo-customization elements, including Gazebo colors -->
   <xacro:include filename="$(find exoskeleton)/robot_description/robot.gazebo" />
