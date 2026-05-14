@@ -12,30 +12,34 @@
   <xacro:property name="up_width" value="0.1" /> 
   <xacro:property name="up_height" value="0.05" /> 
   <xacro:property name="up_effort" value="500" /> 
-  <xacro:property name="up_lower" value="${-PI/2}" />
-  <xacro:property name="up_upper" value="${2*PI/3}" />
-  <xacro:property name="up_maxvel" value="${2*PI}" />
+<!--  <xacro:property name="up_lower" value="${-PI/2}" />-->
+<!--  <xacro:property name="up_upper" value="${2*PI/3}" />-->
+  <xacro:property name="up_lower" value="${-30*PI/180}" />
+  <xacro:property name="up_upper" value="${120*PI/180}" />
+  <xacro:property name="up_maxvel" value="${PI}" />
   <!--down property-->
   <xacro:property name="down_mass" value="3" /> 
   <xacro:property name="down_length" value="0.5" /> 
   <xacro:property name="down_width" value="0.1" /> 
   <xacro:property name="down_height" value="0.05" /> 
   <xacro:property name="down_effort" value="1500" /> 
-  <xacro:property name="down_lower" value="0" /> 
-  <xacro:property name="down_upper" value="${PI*2/3}" /> 
-  <xacro:property name="down_maxvel" value="${PI*3}" /> 
+<!--  <xacro:property name="down_lower" value="0" />-->
+  <xacro:property name="down_lower" value="${-5*PI/180}" />
+  <xacro:property name="down_upper" value="${150*PI/180}" />
+<!--  <xacro:property name="down_upper" value="${PI*2/3}" /> -->
+  <xacro:property name="down_maxvel" value="${PI}" />
   <!--foot property-->
   <xacro:property name="foot_back_mass" value="1.0" />
   <xacro:property name="foot_back_length" value="0.22" />
   <xacro:property name="foot_width" value="0.15" />
-  <xacro:property name="foot_height" value="0.025" />
-  <xacro:property name="foot_effort" value="500" /> 
+  <xacro:property name="foot_height" value="0.015" />
+  <xacro:property name="foot_effort" value="500" />
   <xacro:property name="foot_front_lower" value="${-PI/3}" /> 
   <xacro:property name="foot_front_upper" value="0" /> 
   <xacro:property name="foot_back_lower" value="${-PI/18}" /> 
   <xacro:property name="foot_back_upper" value="${PI/6}" /> 
-  <xacro:property name="foot_back_upper" value="${PI/6}" />
   <xacro:property name="foot_maxvel" value="${PI}" />
+  <xacro:property name="collision_scale" value="0.5"/>
 
   <!--cam property-->
   <xacro:property name="camera_length" value="0.09"/>  <!-- 90 mm -->
@@ -47,7 +51,7 @@
   <xacro:property name="camera_roll"  value="${PI/2}"/>  <!-- 90° -->
   <xacro:property name="camera_pitch" value="0.0"/>
   <xacro:property name="camera_yaw"   value="${PI/2}"/>  <!-- 90° -->
-  <xacro:property name="camera_inclination" value="${50*PI/180}"/> <!-- 50° -->
+  <xacro:property name="camera_inclination" value="${55*PI/180}"/> <!-- 50° -->
 
   <!-- Import all Gazebo-customization elements, including Gazebo colors -->
   <xacro:include filename="$(find exoskeleton)/robot_description/robot.gazebo" />
@@ -347,6 +351,26 @@
 	  izz="${foot_back_mass / 12.0 * (foot_back_length*foot_back_length + foot_width*foot_width)}"/>
     </inertial>
   </link>
+
+  <gazebo reference="LF_link">
+    <sensor type="contact" name="lf_contact">
+      <contact>
+        <collision>LF_link::collision</collision>
+      </contact>
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="RF_link">
+    <sensor type="contact" name="rf_contact">
+      <contact>
+        <collision>RF_link::collision</collision>
+      </contact>
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+    </sensor>
+  </gazebo>
 
   <!--transmission staff for effort joint-->
   <transmission name="tran_LU">
