@@ -54,8 +54,8 @@
   <xacro:property name="camera_inclination" value="${55*PI/180}"/> <!-- 50° -->
 
   <!-- Import all Gazebo-customization elements, including Gazebo colors -->
-  <xacro:include filename="$(find-pkg-share exoskeleton)/robot_description/robot.gazebo" />
-  <xacro:include filename="$(find-pkg-share exoskeleton)/robot_description/realsense_d435.xacro"/>
+  <xacro:include filename="robot.gazebo" />
+  <xacro:include filename="realsense_d435.xacro"/>
 
 
   <link name="waist_link">
@@ -95,13 +95,13 @@
     <visual>
         <origin xyz="${camera_width} 0 0" rpy="${camera_roll} ${camera_pitch} ${camera_yaw}"/>
             <geometry>
-                <mesh filename="$(find-pkg-share exoskeleton)/robot_description/realsense_d435.dae" scale="1 1 1"/>
+                <mesh filename="$(find exoskeleton)/robot_description/realsense_d435.dae" scale="1 1 1"/>
             </geometry>
     </visual>
     <collision>
         <origin xyz="${camera_width} 0 0" rpy="${camera_roll} ${camera_pitch} ${camera_yaw}"/>
             <geometry>
-                <mesh filename="$(find-pkg-share exoskeleton)/robot_description/realsense_d435.dae" scale="1 1 1"/>
+                <mesh filename="$(find exoskeleton)/robot_description/realsense_d435.dae" scale="1 1 1"/>
             </geometry>
         </collision>
     <inertial>
@@ -438,6 +438,48 @@
       <mechanicalReduction>1</mechanicalReduction>
     </actuator>
   </transmission>
+
+  <ros2_control name="ExoskeletonSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="LU_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="RU_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="LD_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="RD_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="LF_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="RF_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
 
   <xacro:gazebo_d435
      camera_name="d435"

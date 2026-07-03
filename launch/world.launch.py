@@ -4,46 +4,42 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, Command, FindExecutable, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, Command, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from ros_gz_sim.actions import GzServer
 
 
 def generate_launch_description():
     pkg_exoskeleton = FindPackageShare('exoskeleton')
-    pkg_gazebo_ros = FindPackageShare('gazebo_ros')
 
-    paused = LaunchConfiguration('paused')
     use_sim_time = LaunchConfiguration('use_sim_time')
     gui = LaunchConfiguration('gui')
     headless = LaunchConfiguration('headless')
-    debug = LaunchConfiguration('debug')
+
+    robot_desc = Command([
+        'xacro', ' ', PathJoinSubstitution(
+            [pkg_exoskeleton, 'robot_description', 'robot.xacro']),
+        ' ', 'use_sim_time:=', use_sim_time,
+    ])
 
     return LaunchDescription([
-        DeclareLaunchArgument('paused', default_value='false'),
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('headless', default_value='false'),
-        DeclareLaunchArgument('debug', default_value='false'),
 
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                [pkg_gazebo_ros, '/launch/gzserver.launch.py']
+        GzServer(
+            world_sdf_file=PathJoinSubstitution(
+                [pkg_exoskeleton, 'worlds', 'exoskeleton.world']
             ),
-            launch_arguments={
-                'world': PathJoinSubstitution([pkg_exoskeleton, 'worlds', 'exoskeleton.world']),
-                'debug': debug,
-                'gui': gui,
-                'paused': paused,
-                'use_sim_time': use_sim_time,
-                'headless': headless,
-            }.items(),
+            use_composition=True,
+            create_own_container=True,
         ),
 
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                [pkg_gazebo_ros, '/launch/gzclient.launch.py']
-            ),
+        ExecuteProcess(
+            cmd=['gz', 'sim', '-g'],
+            name='gz_gui',
+            output='screen',
             condition=IfCondition(gui),
         ),
 
@@ -52,54 +48,46 @@ def generate_launch_description():
             executable='robot_state_publisher',
             output='screen',
             parameters=[{
-                'robot_description': Command([
-                    'xacro', ' ', PathJoinSubstitution([pkg_exoskeleton, 'robot_description', 'robot.xacro']),
-                    ' ', 'use_sim_time:=', use_sim_time,
-                ]),
+                'robot_description': robot_desc,
                 'use_sim_time': use_sim_time,
             }],
         ),
 
         Node(
-            package='gazebo_ros',
-            executable='spawn_entity.py',
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
             arguments=[
-                '-topic', 'robot_description',
-                '-entity', 'exoskeleton',
-                '-x', '0.0', '-y', '0.0', '-z', '1.10',
-                '-R', '0.0', '-P', '0.1', '-Y', '0.0',
+                '/camera/depth/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
+                '/camera/color/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+                '/camera/depth/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
             ],
             output='screen',
         ),
 
         Node(
-            package='exoskeleton',
-            executable='run_balance.py',
-            name='run_balance',
+            package='ros_gz_sim',
+            executable='create',
+            name='spawn_exoskeleton',
             output='screen',
+            arguments=['-topic', '/robot_description',
+                       '-name', 'exoskeleton',
+                       '-x', '0.0', '-y', '0.0', '-z', '1.10',
+                       '-R', '0.0', '-P', '0.1', '-Y', '0.0'],
         ),
 
-        Node(
-            package='exoskeleton',
-            executable='set_joints.py',
-            name='set_joints',
-            output='screen',
-        ),
+        # Node(
+        #     package='exoskeleton',
+        #     executable='run_balance.py',
+        #     name='run_balance',
+        #     output='screen',
+        # ),
 
-        Node(
-            package='uango_ros_py',
-            executable='custom_command_service.py',
-            name='custom_command_service',
-            output='screen',
-            parameters=[{'only_simulator': True}],
-        ),
-
-        Node(
-            package='uango_ros_py',
-            executable='get_joints.py',
-            name='get_joints',
-            output='log',
-        ),
+        # Node(
+        #     package='exoskeleton',
+        #     executable='set_joints.py',
+        #     name='set_joints',
+        #     output='screen',
+        # ),
 
         Node(
             package='tf2_ros',

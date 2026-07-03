@@ -33,12 +33,12 @@ def generate_launch_description():
             output='screen',
         ),
 
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            name='robot_state_publisher',
-            output='log',
-            parameters=[{'use_sim_time': True}],
-            remappings=[('/joint_states', '/exoskeleton/joint_states')],
-        ),
+        # Node(
+        #     package='robot_state_publisher',
+        #     executable='robot_state_publisher',
+        #     name='robot_state_publisher',
+        #     output='log',
+        #     parameters=[{'use_sim_time': True}],
+        #     remappings=[('/joint_states', '/exoskeleton/joint_states')],
+        # ),
     ])

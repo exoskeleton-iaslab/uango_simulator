@@ -15,14 +15,16 @@
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
   <depend>geometry_msgs</depend>
-  <depend>gazebo_ros_pkgs</depend>
-  <depend>gazebo_ros2_control</depend>
+  <depend>ros_gz_sim</depend>
+  <depend>ros_gz_image</depend>
+  <depend>ros_gz_bridge</depend>
+  <depend>gz_ros2_control</depend>
   <depend>xacro</depend>
   <depend>controller_manager</depend>
   <depend>robot_state_publisher</depend>
   <depend>tf2_ros</depend>
   <depend>std_srvs</depend>
-  <depend>gazebo_msgs</depend>
+  <depend>ros_gz_interfaces</depend>
   <depend>image_transport</depend>
   <depend>camera_info_manager</depend>
   <depend>point_cloud_transport</depend>
@@ -30,6 +32,5 @@
 
   <export>
     <build_type>ament_cmake</build_type>
-    <gazebo_ros plugin_path="${prefix}/lib" gazebo_media_path="${prefix}" gazebo_model_path="${prefix}/models" />
   </export>
 </package>

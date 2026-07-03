@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <robot>
   <gazebo>
-    <plugin name="gazebo_ros_control" filename="libgazebo_ros2_control.so">
+    <plugin name="gz_ros2_control::GazeboSimROS2ControlPlugin" filename="libgz_ros2_control-system.so">
       <robotNamespace>/exoskeleton</robotNamespace>
-      <robotsimtype>gazebo_ros2_control/GazeboSystem</robotsimtype>
+      <parameters>$(find exoskeleton)/config/gz_ros2_control.yaml</parameters>
     </plugin>
   </gazebo>
-  
+
   <gazebo reference="waist_link">
     <material>Gazebo/Red</material>
     <kinematic>false</kinematic>
@@ -38,72 +38,11 @@
     <kd>30.0</kd>
   </gazebo>
 
-      
-  <gazebo>
+  <!--<gazebo>
     <plugin name="spring_joint" filename="libspring_joint.so">
       <stiffness>100</stiffness>
       <leftJoint>LFF_joint</leftJoint>
       <rightJoint>RFF_joint</rightJoint>
     </plugin>
-  </gazebo>
-
-  <!--<gazebo>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>waist_link</bodyName>-->
-      <!--<topicName>/imu/waist_link</topicName>-->
-      <!--<serviceName>waist_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>LU_link</bodyName>-->
-      <!--<topicName>/imu/LU_link</topicName>-->
-      <!--<serviceName>LU_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>RU_link</bodyName>-->
-      <!--<topicName>/imu/RU_link</topicName>-->
-      <!--<serviceName>RU_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>LD_link</bodyName>-->
-      <!--<topicName>/imu/LD_link</topicName>-->
-      <!--<serviceName>LD_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>RD_link</bodyName>-->
-      <!--<topicName>/imu/RD_link</topicName>-->
-      <!--<serviceName>RD_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>LF_link</bodyName>-->
-      <!--<topicName>/imu/LF_link</topicName>-->
-      <!--<serviceName>LF_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-    <!--<plugin name="imu_plugin" filename="libgazebo_ros_imu.so">-->
-      <!--<alwaysOn>true</alwaysOn>-->
-      <!--<bodyName>RF_link</bodyName>-->
-      <!--<topicName>/imu/RF_link</topicName>-->
-      <!--<serviceName>RF_imu_service</serviceName>-->
-      <!--<gaussianNoise>0.0</gaussianNoise>-->
-      <!--<updateRate>20.0</updateRate>-->
-    <!--</plugin>-->
-  <!--</gazebo>-->
+  </gazebo>-->
 </robot>
-
