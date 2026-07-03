@@ -1,6 +1,6 @@
 exoskeleton:
-  joint_state_controller:
-    type: joint_state_controller/JointStateController
+  joint_state_broadcaster:
+    type: joint_state_broadcaster/JointStateBroadcaster
     publish_rate: 50  
 
   LU_position_controller:

@@ -3,7 +3,7 @@
 import os
 import sys
 
-import rospy
+import rclpy
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from scripts.robot_state_subscriber import RobotStateSubscriber
@@ -13,15 +13,16 @@ from scripts.balance.wrench_publisher import WrenchPublisher
 
 
 class DynamicBalancer:
-    def __init__(self, links: dict):
-        self.state = RobotStateSubscriber(links)
+    def __init__(self, node, links: dict):
+        self.node = node
+        self.state = RobotStateSubscriber(node, links)
         self.kinematics = Kinematics(links, self.state)
         self.controller = Controller(self.kinematics)
-        self.wrench_publisher = WrenchPublisher()
+        self.wrench_publisher = WrenchPublisher(node)
 
     def run(self):
-        rate = rospy.Rate(100)
-        while not rospy.is_shutdown():
+        rate = self.node.create_rate(100)
+        while rclpy.ok():
             if self.state.latest_state is None:
                 rate.sleep()
                 continue

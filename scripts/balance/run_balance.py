@@ -3,11 +3,11 @@
 import logging
 import os
 import sys
+import time
 
-import rospy
+import rclpy
 from std_msgs.msg import Float64
 from std_srvs.srv import Empty
-from trio import sleep
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
 from scripts.links import Links
@@ -17,52 +17,55 @@ from scripts.balance.dynamic_balancer import DynamicBalancer
 class RunBalance:
     def __init__(self):
         logging.basicConfig(level=logging.INFO)
-        rospy.init_node('dynamic_balancer_node', anonymous=True)
+        self.node = rclpy.create_node('dynamic_balancer_node')
 
-        self.pub_left_hip = rospy.Publisher('/exoskeleton/LU_position_controller/command', Float64, queue_size=10)
-        self.pub_right_hip = rospy.Publisher('/exoskeleton/RU_position_controller/command', Float64, queue_size=10)
-        self.pub_left_knee = rospy.Publisher('/exoskeleton/LD_position_controller/command', Float64, queue_size=10)
-        self.pub_right_knee = rospy.Publisher('/exoskeleton/RD_position_controller/command', Float64, queue_size=10)
-        self.pub_left_ankle = rospy.Publisher('/exoskeleton/LF_position_controller/command', Float64, queue_size=10)
-        self.pub_right_ankle = rospy.Publisher('/exoskeleton/RF_position_controller/command', Float64, queue_size=10)
+        self.pub_left_hip = self.node.create_publisher(Float64, '/exoskeleton/LU_position_controller/command', 10)
+        self.pub_right_hip = self.node.create_publisher(Float64, '/exoskeleton/RU_position_controller/command', 10)
+        self.pub_left_knee = self.node.create_publisher(Float64, '/exoskeleton/LD_position_controller/command', 10)
+        self.pub_right_knee = self.node.create_publisher(Float64, '/exoskeleton/RD_position_controller/command', 10)
+        self.pub_left_ankle = self.node.create_publisher(Float64, '/exoskeleton/LF_position_controller/command', 10)
+        self.pub_right_ankle = self.node.create_publisher(Float64, '/exoskeleton/RF_position_controller/command', 10)
 
         self.links = Links().parse_links()
         self.links.pop('camera', None)
 
     def zero_all_joints(self) -> None:
-        self.pub_left_hip.publish(0.0)
-        self.pub_right_hip.publish(0.0)
-        self.pub_left_knee.publish(0.0)
-        self.pub_right_knee.publish(0.0)
-        self.pub_left_ankle.publish(0.0)
-        self.pub_right_ankle.publish(0.0)
+        msg = Float64(data=0.0)
+        self.pub_left_hip.publish(msg)
+        self.pub_right_hip.publish(msg)
+        self.pub_left_knee.publish(msg)
+        self.pub_right_knee.publish(msg)
+        self.pub_left_ankle.publish(msg)
+        self.pub_right_ankle.publish(msg)
 
-    @staticmethod
-    def reset_simulation() -> None:
-        rospy.wait_for_service('/gazebo/reset_simulation')
-        try:
-            reset_sim = rospy.ServiceProxy('/gazebo/reset_simulation', Empty)
-            reset_sim()
-            rospy.loginfo("Gazebo simulation reset.")
-        except rospy.ServiceException as e:
-            rospy.logerr(f"Failed to reset simulation: {e}")
+    def reset_simulation(self) -> None:
+        client = self.node.create_client(Empty, '/gazebo/reset_simulation')
+        while not client.wait_for_service(timeout_sec=1.0):
+            self.node.get_logger().warn('Waiting for /gazebo/reset_simulation service...')
+        req = Empty.Request()
+        future = client.call_async(req)
+        rclpy.spin_until_future_complete(self.node, future)
+        if future.result() is not None:
+            self.node.get_logger().info("Gazebo simulation reset.")
+        else:
+            self.node.get_logger().error(f"Failed to reset simulation: {future.exception()}")
 
     def run(self):
         self.zero_all_joints()
-        sleep(5)
+        time.sleep(5)
         self.reset_simulation()
-        while not rospy.is_shutdown():
+        while rclpy.ok():
             try:
-                controller = DynamicBalancer(links=self.links)
+                controller = DynamicBalancer(self.node, links=self.links)
                 controller.run()
-            except rospy.ROSInterruptException:
-                rospy.loginfo("ROS Interrupt Exception caught, restarting controller...")
             except Exception as e:
-                rospy.logerr(f"Unexpected error: {e}")
+                self.node.get_logger().error(f"Unexpected error: {e}")
             finally:
                 self.zero_all_joints()
 
 
 if __name__ == "__main__":
-    node = RunBalance()
-    node.run()
+    rclpy.init()
+    app = RunBalance()
+    app.run()
+    rclpy.shutdown()

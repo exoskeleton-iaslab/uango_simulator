@@ -1,51 +1,49 @@
-# Uango ROS-Gazebo Simulation  
+# Uango ROS 2 Gazebo Simulation  
 
 ### Environment Dependence
 
-We need ROS-Gazebo interface and controller packages:
+We need ROS 2 and Gazebo interface packages:
 
 ```
-sudo apt install ros-noetic-gazebo-ros-pkgs ros-noetic-gazebo-ros-control ros-noetic-ros-controllers
+sudo apt install ros-jazzy-gazebo-ros-pkgs ros-jazzy-gazebo-ros2-control ros-jazzy-ros2-controllers ros-jazzy-xacro
 ```
 
-### Install the Package Simulator and Realsense Plugin
+### Install the Package Simulator
 
 ```
-cd ~/catkin_ws/src/
-git clone https://github.com/exoskeleton-iaslab/uango_simulator.git
-git clone https://github.com/pal-robotics/realsense_gazebo_plugin.git
-cd ~/catkin_ws/
-catkin_make
-source devel/setup.bash
+cd ~/ros2_ws/src/
+git clone -b ros2 https://github.com/exoskeleton-iaslab/uango_simulator.git
+cd ~/ros2_ws/
+colcon build
+source install/setup.bash
 ```
+
+> Note: The RealSense D435 Gazebo plugin is built as part of this package (librealsense_gazebo_plugin.so).
+> Requires `uango_ros_py` package as an external dependency in your workspace.
 
 ### Launch the Simulation
 
 Launch the exoskeleton model:
 
 ```
-roslaunch exoskeleton world.launch
+ros2 launch exoskeleton world.launch.py
 ```
 
-Or, to filter out the wrench messages:
+Add `paused:=true` to start paused, or `gui:=false` for headless mode.
+
+### Configuration
+
+Launch the `rqt_gui` for control and tuning:
 
 ```
-roslaunch exoskeleton world.launch | grep -v "ApplyBodyWrench"
-```
-
-# Configuration file
-
-Launch the `rqt_gui` for control and tuning parameter:
-
-```
-roslaunch exoskeleton rqt.launch
+ros2 launch exoskeleton rqt.launch.py
 ```
 
 Upper half for publish joint command.
 Lower half for reconfigure joint controller PID parameters.
 (Default is {p: 100, i: 0.01, d: 10} configured in `config/control.yaml`)
 
-### ROS Topic 
+### ROS 2 Topics
 
 Totally seven links:
 
@@ -57,13 +55,13 @@ Totally six joints:
 
 *L for left, R for right, U for up, D for down, F for foot.*
 
-*e.g. LU_link > left up link (left thigh)*
+*e.g. LU_link = left up link (left thigh)*
 
 Joint position controller:
 
 ```
-/exoskeleton/LU_position_controller/command
+/exoskeleton/LU_position_controller/commands
 ```
 
 ### Gazebo Tips  
-It may be useful to press `space` to pause the simulation and `ctrl-r` to reset world. 
+Press `space` to pause the simulation, `Ctrl+R` to reset world.

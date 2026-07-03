@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 
-import rospy
+import rclpy
 from gazebo_msgs.msg import LinkStates
 from geometry_msgs.msg import Pose, Twist
 from std_msgs.msg import String
 
 
 class RobotStateSubscriber:
-    def __init__(self, links: dict):
+    def __init__(self, node, links: dict):
+        self.node = node
         self.latest_state = None
         self.support_leg = ''
         self.links = links
@@ -20,8 +21,8 @@ class RobotStateSubscriber:
         self.right_foot = 'exoskeleton::RF_link'
         self.waist_link = 'exoskeleton::waist_link'
 
-        rospy.Subscriber('/gazebo/link_states', LinkStates, self._callback_link_states)
-        rospy.Subscriber('/exoskeleton/support_leg', String, self._callback_support_leg)
+        self.node.create_subscription(LinkStates, '/gazebo/link_states', self._callback_link_states, 10)
+        self.node.create_subscription(String, '/exoskeleton/support_leg', self._callback_support_leg, 10)
 
     def _callback_support_leg(self, msg: String):
         self.support_leg = msg.data

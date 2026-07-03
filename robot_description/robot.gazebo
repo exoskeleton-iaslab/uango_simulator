@@ -1,10 +1,9 @@
 <?xml version="1.0"?>
 <robot>
   <gazebo>
-    <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+    <plugin name="gazebo_ros_control" filename="libgazebo_ros2_control.so">
       <robotNamespace>/exoskeleton</robotNamespace>
-      <robotsimtype>gazebo_ros_control/defaultrobothwsim</robotsimtype>
-      <legacyModeNS>true</legacyModeNS>
+      <robotsimtype>gazebo_ros2_control/GazeboSystem</robotsimtype>
     </plugin>
   </gazebo>
   
