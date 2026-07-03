@@ -5,7 +5,7 @@
 We need ROS 2 and Gazebo interface packages:
 
 ```
-sudo apt install ros-jazzy-gazebo-ros-pkgs ros-jazzy-gazebo-ros2-control ros-jazzy-ros2-controllers ros-jazzy-xacro
+sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-xacro
 ```
 
 ### Install the Package Simulator
